@@ -1,8 +1,14 @@
 #---------------------------------------------------#
 ## 自定义Clash配置
 ## 作者： JIangbkvir
-## 更新：2025-12-05
+## 更新：2025-12-08
 #---------------------------------------------------#
+
+## 📦 规则集仓库
+
+### GitHub 仓库：
+# • blackmatrix7/ios_rule_script: https://github.com/blackmatrix7/ios_rule_script
+# • Loyalsoldier/clash-rules: https://github.com/Loyalsoldier/clash-rules
 
 
 mixed-port: 7890
@@ -12,11 +18,17 @@ log-level: error
 external-controller: 127.0.0.1:60000
 secret: ""
 
+## 🔧 配置变量
+vars:
+  flyingbird-url: &flyingbird-url "https://fba02.fbsubcn01.cc:2096/flydsubal/bmiuexcxwyotlo2n?clash=1&extend=1"
+  # 示例：添加更多机场订阅
+  # airport2-url: &airport2-url "https://your-second-airport.com/subscribe?clash=1&extend=1"
+  # airport3-url: &airport3-url "https://your-third-airport.com/subscribe?clash=1&extend=1"
 proxy-providers:
   FlyingBird-HongKong:
     type: http
     path: ./ProxySet/FlyingBird/HongKong.yaml
-    url: "https://fba02.fbsubcn01.cc:2096/flydsubal/bmiuexcxwyotlo2n?clash=1&extend=1"
+    url: *flyingbird-url
     interval: 1800
     filter: 'Hong Kong'
     health-check:
@@ -26,7 +38,7 @@ proxy-providers:
   FlyingBird-TaiWan:
     type: http
     path: ./ProxySet/FlyingBird/TaiWan.yaml
-    url: "https://fba02.fbsubcn01.cc:2096/flydsubal/bmiuexcxwyotlo2n?clash=1&extend=1"
+    url: *flyingbird-url
     interval: 1800
     filter: 'Taiwan'
     health-check:
@@ -36,7 +48,7 @@ proxy-providers:
   FlyingBird-Singapore:
     type: http
     path: ./ProxySet/FlyingBird/Singapore.yaml
-    url: "https://fba02.fbsubcn01.cc:2096/flydsubal/bmiuexcxwyotlo2n?clash=1&extend=1"
+    url: *flyingbird-url
     interval: 1800
     filter: 'Singapore'
     health-check:
@@ -46,7 +58,7 @@ proxy-providers:
   FlyingBird-Malaysia:
     type: http
     path: ./ProxySet/FlyingBird/Malaysia.yaml
-    url: "https://fba02.fbsubcn01.cc:2096/flydsubal/bmiuexcxwyotlo2n?clash=1&extend=1"
+    url: *flyingbird-url
     interval: 1800
     filter: 'Malaysia'
     health-check:
@@ -56,7 +68,7 @@ proxy-providers:
   FlyingBird-Japan:
     type: http
     path: ./ProxySet/FlyingBird/Japan.yaml
-    url: "https://fba02.fbsubcn01.cc:2096/flydsubal/bmiuexcxwyotlo2n?clash=1&extend=1"
+    url: *flyingbird-url
     interval: 1800
     filter: 'Japan'
     health-check:
@@ -66,7 +78,7 @@ proxy-providers:
   FlyingBird-USA:
     type: http
     path: ./ProxySet/FlyingBird/USA.yaml
-    url: "https://fba02.fbsubcn01.cc:2096/flydsubal/bmiuexcxwyotlo2n?clash=1&extend=1"
+    url: *flyingbird-url
     interval: 1800
     filter: 'USA'
     health-check:
@@ -75,10 +87,10 @@ proxy-providers:
       interval: 300
   FlyingBird-UK:
     type: http
-    path: ./ProxySet/FlyingBird/USA.yaml
-    url: "https://fba02.fbsubcn01.cc:2096/flydsubal/bmiuexcxwyotlo2n?clash=1&extend=1"
+    path: ./ProxySet/FlyingBird/UK.yaml
+    url: *flyingbird-url
     interval: 1800
-    filter: 'USA'
+    filter: 'UK'
     health-check:
       enable: true
       url: http://www.gstatic.com/generate_204
@@ -86,7 +98,7 @@ proxy-providers:
   FlyingBird-Turkey:
     type: http
     path: ./ProxySet/FlyingBird/Turkey.yaml
-    url: "https://fba02.fbsubcn01.cc:2096/flydsubal/bmiuexcxwyotlo2n?clash=1&extend=1"
+    url: *flyingbird-url
     interval: 1800
     filter: 'Turkey'
     health-check:
@@ -96,7 +108,7 @@ proxy-providers:
   FlyingBird-Argentina:
     type: http
     path: ./ProxySet/FlyingBird/Argentina.yaml
-    url: "https://fba02.fbsubcn01.cc:2096/flydsubal/bmiuexcxwyotlo2n?clash=1&extend=1"
+    url: *flyingbird-url
     interval: 1800
     filter: 'Argentina'
     health-check:
@@ -120,6 +132,19 @@ proxy-groups:
       - FlyingBird-UK
       - FlyingBird-Turkey
       - FlyingBird-Argentina
+  - name: 🚀 节点选择
+    type: select
+    proxies:
+      - ♻️ 自动选择
+      - 🇭🇰 香港节点
+      - 🇨🇳 台湾节点
+      - 🇯🇵 日本节点
+      - 🇸🇬 狮城节点
+      - 🇺🇲 美国节点
+      - 🇬🇧 英国节点
+      - 🇲🇾 马来节点
+      - 🇺🇳 小众节点
+      - 🎯 全球直连
   # >> 地域分组
   - name: 🇭🇰 香港节点
     type: url-test
@@ -127,7 +152,7 @@ proxy-groups:
     interval: 300
     use:
       - FlyingBird-HongKong
-  - name: 🇼🇸 台湾节点
+  - name: 🇨🇳 台湾节点
     type: url-test
     url: http://www.gstatic.com/generate_204
     interval: 300
@@ -170,21 +195,57 @@ proxy-groups:
     use:
       - FlyingBird-Turkey
       - FlyingBird-Argentina
-    # >> 手动选择
-  - name: 🚀 节点选择
+      # >> 手动选择
+
+  - name: 🤖 AI服务
     type: select
     proxies:
       - ♻️ 自动选择
       - 🇭🇰 香港节点
-      - 🇼🇸 台湾节点
+      - 🇨🇳 台湾节点
       - 🇯🇵 日本节点
       - 🇸🇬 狮城节点
       - 🇺🇲 美国节点
       - 🇬🇧 英国节点
       - 🇲🇾 马来节点
       - 🇺🇳 小众节点
-      - DIRECT
-  # >> 基础策略
+  - name: 🌍 国外媒体
+    type: select
+    proxies:
+      - ♻️ 自动选择
+      - 🇭🇰 香港节点
+      - 🇨🇳 台湾节点
+      - 🇯🇵 日本节点
+      - 🇸🇬 狮城节点
+      - 🇺🇲 美国节点
+      - 🇬🇧 英国节点
+      - 🇲🇾 马来节点
+      - 🇺🇳 小众节点
+    # >> 分流策略
+  - name: 📲 电报消息
+    type: select
+    proxies:
+      - ♻️ 自动选择
+      - 🇭🇰 香港节点
+      - 🇨🇳 台湾节点
+      - 🇯🇵 日本节点
+      - 🇸🇬 狮城节点
+      - 🇺🇲 美国节点
+      - 🇬🇧 英国节点
+      - 🇲🇾 马来节点
+      - 🇺🇳 小众节点
+  - name: 🍎 苹果服务
+    type: select
+    proxies:
+      - 🎯 全球直连
+      - ♻️ 自动选择
+      - 🚀 节点选择
+  - name: 🎮 游戏平台
+    type: select
+    proxies:
+      - 🎯 全球直连
+      - ♻️ 自动选择
+      - 🚀 节点选择
   - name: 🎯 全球直连
     type: select
     proxies:
@@ -193,93 +254,13 @@ proxy-groups:
     type: select
     proxies:
       - REJECT
-      - DIRECT
-  - name: 🍃 应用净化
-    type: select
-    proxies:
-      - REJECT
-      - DIRECT
+      - 🎯 全球直连
   - name: 🐟 漏网之鱼
     type: select
     proxies:
       - ♻️ 自动选择
       - 🚀 节点选择
-      - DIRECT
-  # >> 服务策略
-  - name: 📢 谷歌FCM
-    type: select
-    proxies:
-      - DIRECT
-      - ♻️ 自动选择
-      - 🚀 节点选择
-  - name: Ⓜ️ 微软云盘
-    type: select
-    proxies:
-      - DIRECT
-      - ♻️ 自动选择
-      - 🚀 节点选择
-  - name: Ⓜ️ 微软服务
-    type: select
-    proxies:
-      - DIRECT
-      - ♻️ 自动选择
-      - 🚀 节点选择
-  - name: 🍎 苹果服务
-    type: select
-    proxies:
-      - DIRECT
-      - ♻️ 自动选择
-      - 🚀 节点选择
-  - name: 🎮 游戏平台
-    type: select
-    proxies:
-      - DIRECT
-      - ♻️ 自动选择
-      - 🚀 节点选择
-  # >> 流媒体策略
-  - name: 🌍 国外媒体
-    type: select
-    proxies:
-      - ♻️ 自动选择
-      - 🚀 节点选择
-      - 🇺🇲 美国节点
-      - 🇸🇬 狮城节点
-      - 🇯🇵 日本节点
-      - 🇬🇧 英国节点
-      - 🇭🇰 香港节点
-      - 🇼🇸 台湾节点
-  - name: 🌏 国内媒体
-    type: select
-    proxies:
-      - DIRECT
-      - 🇭🇰 香港节点
-      - 🇼🇸 台湾节点
-      - 🇺🇲 美国节点
-      - 🇸🇬 狮城节点
-      - 🇯🇵 日本节点
-  # >> 分流策略
-  - name: 📲 电报消息
-    type: select
-    proxies:
-      - ♻️ 自动选择
-      - 🚀 节点选择
-      - 🇺🇲 美国节点
-      - 🇸🇬 狮城节点
-      - 🇯🇵 日本节点
-      - 🇬🇧 英国节点
-      - 🇭🇰 香港节点
-      - 🇼🇸 台湾节点
-  - name: 🤖 AI服务
-    type: select
-    proxies:
-      - ♻️ 自动选择
-      - 🚀 节点选择
-      - 🇺🇲 美国节点
-      - 🇸🇬 狮城节点
-      - 🇯🇵 日本节点
-      - 🇬🇧 英国节点
-      - 🇭🇰 香港节点
-      - 🇼🇸 台湾节点
+      - 🎯 全球直连
 
 rule-providers:
   reject:
@@ -342,12 +323,6 @@ rule-providers:
     url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/tld-not-cn.txt"
     path: ./RuleSet/tld-not-cn.yaml
     interval: 86400
-  telegramcidr:
-    type: http
-    behavior: ipcidr
-    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/telegramcidr.txt"
-    path: ./RuleSet/telegramcidr.yaml
-    interval: 86400
   cncidr:
     type: http
     behavior: ipcidr
@@ -360,158 +335,164 @@ rule-providers:
      url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/lancidr.txt"
      path: ./RuleSet/lancidr.yaml
      interval: 86400
+  # >> AI服务规则集
+  openai:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/OpenAI/OpenAI.yaml"
+    path: ./RuleSet/openai.yaml
+    interval: 86400
+  gemini:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Gemini/Gemini.yaml"
+    path: ./RuleSet/gemini.yaml
+    interval: 86400
+  claude:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Claude/Claude.yaml"
+    path: ./RuleSet/claude.yaml
+    interval: 86400
+  copilot:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Copilot/Copilot.yaml"
+    path: ./RuleSet/copilot.yaml
+    interval: 86400
+  # >> YouTube规则集
+  youtube:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTube/YouTube.yaml"
+    path: ./RuleSet/youtube.yaml
+    interval: 86400
+  youtubemusic:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/YouTubeMusic/YouTubeMusic.yaml"
+    path: ./RuleSet/youtubemusic.yaml
+    interval: 86400
+  # >> Netflix规则集
+  netflix:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Netflix/Netflix.yaml"
+    path: ./RuleSet/netflix.yaml
+    interval: 86400
+  netflix_classical:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Netflix/Netflix_Classical.yaml"
+    path: ./RuleSet/netflix_classical.yaml
+    interval: 86400
+  netflix_ip:
+    type: http
+    behavior: ipcidr
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Netflix/Netflix_IP.yaml"
+    path: ./RuleSet/netflix_ip.yaml
+    interval: 86400
+  # >> Telegram规则集
+  telegramcidr:
+    type: http
+    behavior: ipcidr
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/telegramcidr.txt"
+    path: ./RuleSet/telegramcidr.yaml
+    interval: 86400
+  telegram:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Telegram/Telegram.yaml"
+    path: ./RuleSet/telegram.yaml
+    interval: 86400
+  telegram_sg:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TelegramSG/TelegramSG.yaml"
+    path: ./RuleSet/telegram_sg.yaml
+    interval: 86400
+  telegram_us:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/TelegramUS/TelegramUS.yaml"
+    path: ./RuleSet/telegram_us.yaml
+    interval: 86400
+  bing:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Bing/Bing.yaml"
+    path: ./RuleSet/bing.yaml
+    interval: 86400
+  # >> 游戏规则集
+  game:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/Game/Game.yaml"
+    path: ./RuleSet/game.yaml
+    interval: 86400
+  # >> 广告拦截规则集
+  advertisinglite_domain:
+    type: http
+    behavior: domain
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/AdvertisingLite/AdvertisingLite_Domain.txt"
+    path: ./RuleSet/advertisinglite_domain.yaml
+    interval: 86400
+  advertisinglite:
+    type: http
+    behavior: classical
+    url: "https://raw.githubusercontent.com/blackmatrix7/ios_rule_script/master/rule/Clash/AdvertisingLite/AdvertisingLite.yaml"
+    path: ./RuleSet/advertisinglite.yaml
+    interval: 86400
 
 rules:
+  - RULE-SET,reject,🛑 广告拦截
+  - RULE-SET,advertisinglite_domain,🛑 广告拦截
+  - RULE-SET,advertisinglite,🛑 广告拦截
+
   # 自定义规则
-  - DOMAIN-SUFFIX,bing.com,🚀 节点选择
-  - DOMAIN-SUFFIX,a-nomad.com,🎯 全球直连
-  - DOMAIN-SUFFIX,api2d.net,🎯 全球直连
   - DOMAIN-SUFFIX,appstorrent.ru,🚀 节点选择
+  - RULE-SET,google,🚀 节点选择,no-resolve
+  - RULE-SET,proxy,🚀 节点选择,no-resolve
+  - RULE-SET,gfw,🚀 节点选择,no-resolve  # GFW被屏蔽域名走代理
+  - RULE-SET,greatfire,🚀 节点选择,no-resolve  # GreatFire域名走代理
+  - RULE-SET,tld-not-cn,🚀 节点选择,no-resolve  # 非中国顶级域名走代理
 
-  # AI服务规则
-  # OpenAI/ChatGPT
-  - DOMAIN-SUFFIX,openai.com,🤖 AI服务
-  - DOMAIN-SUFFIX,chat.openai.com,🤖 AI服务
-  - DOMAIN-SUFFIX,api.openai.com,🤖 AI服务
-  - DOMAIN-SUFFIX,oaistatic.com,🤖 AI服务
-  - DOMAIN-SUFFIX,oaiusercontent.com,🤖 AI服务
-  - DOMAIN-SUFFIX,chatgpt.com,🤖 AI服务
-  - DOMAIN-SUFFIX,auth0.openai.com,🤖 AI服务
+  # AI服务规则集
+  - RULE-SET,openai,🤖 AI服务,no-resolve
+  - RULE-SET,gemini,🤖 AI服务,no-resolve
+  - RULE-SET,claude,🤖 AI服务,no-resolve
+  - RULE-SET,copilot,🤖 AI服务,no-resolve
+  - RULE-SET,bing,🤖 AI服务,no-resolve
 
-  # Google Gemini/Bard
-  - DOMAIN-SUFFIX,gemini.google.com,🤖 AI服务
-  - DOMAIN-SUFFIX,bard.google.com,🤖 AI服务
-  - DOMAIN-SUFFIX,ai.google.dev,🤖 AI服务
-  - DOMAIN-SUFFIX,generativeai.google.com,🤖 AI服务
-  - DOMAIN-SUFFIX,makersuite.google.com,🤖 AI服务
+  # 游戏规则集
+  - RULE-SET,game,🎮 游戏平台,no-resolve
 
-  # Claude (Anthropic)
-  - DOMAIN-SUFFIX,claude.ai,🤖 AI服务
-  - DOMAIN-SUFFIX,anthropic.com,🤖 AI服务
-  - DOMAIN-SUFFIX,api.anthropic.com,🤖 AI服务
+  # YouTube 规则集
+  - RULE-SET,youtube,🌍 国外媒体,no-resolve
+  - RULE-SET,youtubemusic,🌍 国外媒体,no-resolve
+  # Netflix 规则集
+  - RULE-SET,netflix,🌍 国外媒体,no-resolve
+  - RULE-SET,netflix_classical,🌍 国外媒体,no-resolve
+  - RULE-SET,netflix_ip,🌍 国外媒体,no-resolve
 
-  # Microsoft Copilot
-  - DOMAIN-SUFFIX,copilot.microsoft.com,🤖 AI服务
-  - DOMAIN-SUFFIX,bing.com,🤖 AI服务
+  
 
-  # 其他AI服务
-  - DOMAIN-SUFFIX,character.ai,🤖 AI服务
-  - DOMAIN-SUFFIX,midjourney.com,🤖 AI服务
-  - DOMAIN-SUFFIX,perplexity.ai,🤖 AI服务
-  - DOMAIN-SUFFIX,huggingface.co,🤖 AI服务
-  - DOMAIN-SUFFIX,stability.ai,🤖 AI服务
-  - DOMAIN-SUFFIX,replicate.com,🤖 AI服务
-  - DOMAIN-SUFFIX,runwayml.com,🤖 AI服务
-  - DOMAIN-SUFFIX,leonardo.ai,🤖 AI服务
-
-  # YouTube 相关 - 国外媒体
-  - DOMAIN-KEYWORD,youtube,🌍 国外媒体
-  - DOMAIN,youtubei.googleapis.com,🌍 国外媒体
-  - DOMAIN,yt3.ggpht.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,googlevideo.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,gvt2.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,withyoutube.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,youtu.be,🌍 国外媒体
-  - DOMAIN-SUFFIX,youtube-nocookie.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,youtube.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,youtubeeducation.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,youtubegaming.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,youtubekids.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,yt.be,🌍 国外媒体
-  - DOMAIN-SUFFIX,ytimg.com,🌍 国外媒体
-
-  # Netflix 相关 - 国外媒体
-  - DOMAIN-KEYWORD,netflixdnstest,🌍 国外媒体
-  - DOMAIN,netflix.com.edgesuite.net,🌍 国外媒体
-  - DOMAIN-SUFFIX,fast.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,netflix.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,netflix.net,🌍 国外媒体
-  - DOMAIN-SUFFIX,netflixdnstest0.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,netflixdnstest1.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,netflixdnstest2.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,netflixdnstest3.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,netflixdnstest4.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,netflixdnstest5.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,netflixdnstest6.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,netflixdnstest7.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,netflixdnstest8.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,netflixdnstest9.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,nflxext.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,nflximg.com,🌍 国外媒体
-  - DOMAIN-SUFFIX,nflximg.net,🌍 国外媒体
-  - DOMAIN-SUFFIX,nflxso.net,🌍 国外媒体
-  - DOMAIN-SUFFIX,nflxvideo.net,🌍 国外媒体
-  - IP-CIDR,8.41.4.0/24,🌍 国外媒体,no-resolve
-  - IP-CIDR,23.246.0.0/18,🌍 国外媒体,no-resolve
-  - IP-CIDR,37.77.184.0/21,🌍 国外媒体,no-resolve
-  - IP-CIDR,38.72.126.0/24,🌍 国外媒体,no-resolve
-  - IP-CIDR,45.57.0.0/17,🌍 国外媒体,no-resolve
-  - IP-CIDR,64.120.128.0/17,🌍 国外媒体,no-resolve
-  - IP-CIDR,66.197.128.0/17,🌍 国外媒体,no-resolve
-  - IP-CIDR,69.53.224.0/19,🌍 国外媒体,no-resolve
-  - IP-CIDR,103.87.204.0/22,🌍 国外媒体,no-resolve
-  - IP-CIDR,108.175.32.0/20,🌍 国外媒体,no-resolve
-  - IP-CIDR,185.2.220.0/22,🌍 国外媒体,no-resolve
-  - IP-CIDR,185.9.188.0/22,🌍 国外媒体,no-resolve
-  - IP-CIDR,192.173.64.0/18,🌍 国外媒体,no-resolve
-  - IP-CIDR,198.38.96.0/19,🌍 国外媒体,no-resolve
-  - IP-CIDR,198.45.48.0/20,🌍 国外媒体,no-resolve
-  - IP-CIDR,207.45.72.0/22,🌍 国外媒体,no-resolve
-  - IP-CIDR,208.75.76.0/22,🌍 国外媒体,no-resolve
-  - PROCESS-NAME,v2ray,DIRECT
-  - PROCESS-NAME,xray,DIRECT
-  - PROCESS-NAME,naive,DIRECT
-  - PROCESS-NAME,trojan,DIRECT
-  - PROCESS-NAME,trojan-go,DIRECT
-  - PROCESS-NAME,ss-local,DIRECT
-  - PROCESS-NAME,privoxy,DIRECT
-  - PROCESS-NAME,leaf,DIRECT
-  - PROCESS-NAME,v2ray.exe,DIRECT
-  - PROCESS-NAME,xray.exe,DIRECT
-  - PROCESS-NAME,naive.exe,DIRECT
-  - PROCESS-NAME,trojan.exe,DIRECT
-  - PROCESS-NAME,trojan-go.exe,DIRECT
-  - PROCESS-NAME,ss-local.exe,DIRECT
-  - PROCESS-NAME,privoxy.exe,DIRECT
-  - PROCESS-NAME,leaf.exe,DIRECT
-  - PROCESS-NAME,Surge,DIRECT
-  - PROCESS-NAME,Surge 2,DIRECT
-  - PROCESS-NAME,Surge 3,DIRECT
-  - PROCESS-NAME,Surge 4,DIRECT
-  - PROCESS-NAME,Surge%202,DIRECT
-  - PROCESS-NAME,Surge%203,DIRECT
-  - PROCESS-NAME,Surge%204,DIRECT
-  - PROCESS-NAME,Thunder,DIRECT
-  - PROCESS-NAME,DownloadService,DIRECT
-  - PROCESS-NAME,qBittorrent,DIRECT
-  - PROCESS-NAME,Transmission,DIRECT
-  - PROCESS-NAME,fdm,DIRECT
-  - PROCESS-NAME,aria2c,DIRECT
-  - PROCESS-NAME,Folx,DIRECT
-  - PROCESS-NAME,NetTransport,DIRECT
-  - PROCESS-NAME,uTorrent,DIRECT
-  - PROCESS-NAME,WebTorrent,DIRECT
-  - PROCESS-NAME,aria2c.exe,DIRECT
-  - PROCESS-NAME,BitComet.exe,DIRECT
-  - PROCESS-NAME,fdm.exe,DIRECT
-  - PROCESS-NAME,NetTransport.exe,DIRECT
-  - PROCESS-NAME,qbittorrent.exe,DIRECT
-  - PROCESS-NAME,Thunder.exe,DIRECT
-  - PROCESS-NAME,ThunderVIP.exe,DIRECT
-  - PROCESS-NAME,transmission-daemon.exe,DIRECT
-  - PROCESS-NAME,transmission-qt.exe,DIRECT
-  - PROCESS-NAME,uTorrent.exe,DIRECT
-  - PROCESS-NAME,WebTorrent.exe,DIRECT
-  - DOMAIN,clash.razord.top,DIRECT
-  - DOMAIN,yacd.haishan.me,DIRECT
-  - RULE-SET,private,DIRECT
-  - RULE-SET,reject,REJECT
-  - RULE-SET,direct,DIRECT
   - RULE-SET,icloud,🍎 苹果服务
   - RULE-SET,apple,🍎 苹果服务
-  - RULE-SET,google,🚀 节点选择
-  - RULE-SET,proxy,🚀 节点选择
-  - RULE-SET,telegramcidr,📲 电报消息
-  - GEOIP,LAN,DIRECT
-  - GEOIP,CN,DIRECT
-  - MATCH,🚀 节点选择
+
+  - RULE-SET,telegramcidr,📲 电报消息,no-resolve
+  - RULE-SET,telegram,📲 电报消息,no-resolve
+  - RULE-SET,telegram_sg,🇸🇬 狮城节点,no-resolve
+  - RULE-SET,telegram_us,🇺🇲 美国节点,no-resolve
+
+  - RULE-SET,private,🎯 全球直连
+  - RULE-SET,direct,🎯 全球直连
+  - RULE-SET,lancidr,🎯 全球直连 #局域网
+  - DOMAIN,clash.razord.top,🎯 全球直连 #Clash 面板
+  - DOMAIN,yacd.haishan.me,🎯 全球直连 #Clash 面板
+  - GEOIP,CN,🎯 全球直连,no-resolve # 地理位置规则
+  - RULE-SET,cncidr,🎯 全球直连,no-resolve  # 中国大陆IP段直连
+
+
+  # 其他规则走漏网之鱼
+  - MATCH,🐟 漏网之鱼
