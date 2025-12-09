@@ -1,0 +1,169 @@
+# Clash配置项目 .gitignore
+
+# === 规则集缓存文件 ===
+# 下载的规则集文件，由Clash自动下载和管理
+RuleSet/
+./RuleSet/
+*.yaml
+
+# === 代理配置缓存文件 ===
+# 下载的代理配置文件，由Clash自动下载和管理
+ProxySet/
+./ProxySet/
+*.yaml
+
+# === Clash运行时文件 ===
+# Clash客户端运行时生成的缓存文件
+*.db
+*.cache
+clash.db
+clash.cache
+
+# === 日志文件 ===
+# Clash运行日志文件
+*.log
+logs/
+./logs/
+
+# === 操作系统生成的文件 ===
+# macOS系统文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Windows系统文件
+*.lnk
+
+# Linux系统文件
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# === IDE和编辑器文件 ===
+# VSCode
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# JetBrains IDE
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# Vim
+*.swp
+*.swo
+*~
+
+# Emacs
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
+
+# Sublime Text
+*.sublime-project
+*.sublime-workspace
+
+# === 临时文件 ===
+# 临时和备份文件
+*.tmp
+*.temp
+*.bak
+*.backup
+*.old
+*.orig
+
+# 压缩文件
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# === 证书和密钥文件 ===
+# 安全相关文件，不应该提交到版本控制
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.p7b
+*.p7c
+
+# === 配置文件的备份 ===
+# 配置文件的不同版本备份
+clash_backup.yaml
+clash_*.yaml
+backup_*.yaml
+
+# === Clash相关目录 ===
+# Clash客户端可能创建的目录
+clash/
+.cache/
+tmp/
+
+# === 其他 ===
+# Python字节码文件
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 环境变量文件
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# README和文档的构建输出
+docs/build/
+site/
+
+# 多媒体文件（除非是项目必需的）
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.bmp
+*.tiff
+*.svg
+*.ico
+*.mp4
+*.avi
+*.mov
+*.wmv
+*.flv
+*.webm
+*.mp3
+*.wav
+*.flac
+*.aac
+
+# === 项目特定忽略 ===
+# 本地测试和示例配置
+clash-local.yaml
+clash-test.yaml
+example_*.yaml
+local_*.yaml
+
+# 性能测试文件
+performance_*.yaml
+benchmark_*.yaml
+
+# 用户特定的配置
+user-config.yaml
+personal_*.yaml
