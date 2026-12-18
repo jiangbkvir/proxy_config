@@ -1,0 +1,657 @@
+# ACL4SSR-Mihomo 公开模板
+#
+# 基础运行参数使用 fake-ip 模板；订阅、分组、规则均由客户端自动更新。
+# Clash Verge Rev / Mihomo / OpenClash 均可使用。
+# 导入前请替换所有 SUB_URL 与 YANGJI_DOH_TOKEN 占位符；不要提交真实凭证。
+# proxy-providers 不需要填写 path，缓存位置交给客户端管理。
+
+proxy-providers:
+  养鸡场:
+    type: http
+    url: "YANGJI_SUB_URL"
+    interval: 3600
+    header:
+      User-Agent:
+        - "clash.meta"
+    # 38 个节点同时探测会触发机场限流，改由 🐔 养鸡场自动 只测 8 个代表节点
+    health-check:
+      enable: false
+    proxy: DIRECT
+    override:
+      additional-prefix: "[养鸡场] "
+      client-fingerprint: chrome
+
+  牛逼机场:
+    type: http
+    url: "NIUBI_SUB_URL"
+    interval: 3600
+    header:
+      User-Agent:
+        - "clash.meta"
+    health-check:
+      enable: true
+      url: "http://cp.cloudflare.com/generate_204"
+      interval: 1800
+      expected-status: 204
+    proxy: DIRECT
+    override:
+      additional-prefix: "[牛逼机场] "
+      client-fingerprint: chrome
+
+  赔钱机场:
+    type: http
+    url: "PEIQIAN_SUB_URL"
+    interval: 3600
+    header:
+      User-Agent:
+        - "clash.meta"
+    health-check:
+      enable: true
+      url: "http://cp.cloudflare.com/generate_204"
+      interval: 1800
+      expected-status: 204
+    proxy: DIRECT
+    override:
+      additional-prefix: "[赔钱机场] "
+      client-fingerprint: chrome
+
+  魔戒机场:
+    type: http
+    url: "MOJIE_SUB_URL"
+    interval: 3600
+    header:
+      User-Agent:
+        - "clash.meta"
+    health-check:
+      enable: true
+      url: "http://cp.cloudflare.com/generate_204"
+      interval: 1800
+      expected-status: 204
+    proxy: DIRECT
+    override:
+      additional-prefix: "[魔戒机场] "
+      client-fingerprint: chrome
+
+  自用节点US:
+    type: http
+    url: "SELF_US_SUB_URL"
+    interval: 3600
+    header:
+      User-Agent:
+        - "clash.meta"
+    health-check:
+      enable: true
+      url: "http://cp.cloudflare.com/generate_204"
+      interval: 1800
+      expected-status: 204
+    proxy: DIRECT
+    override:
+      additional-prefix: "[自用节点US] "
+      client-fingerprint: chrome
+
+  自用节点HK:
+    type: http
+    url: "SELF_HK_SUB_URL"
+    interval: 3600
+    header:
+      User-Agent:
+        - "clash.meta"
+    health-check:
+      enable: true
+      url: "http://cp.cloudflare.com/generate_204"
+      interval: 1800
+      expected-status: 204
+    proxy: DIRECT
+    override:
+      additional-prefix: "[自用节点HK] "
+      client-fingerprint: chrome
+
+mode: rule
+port: 7890
+socks-port: 7891
+redir-port: 7892
+mixed-port: 7893
+tproxy-port: 7894
+allow-lan: true
+bind-address: "*"
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+log-level: warning
+find-process-mode: "off"
+keep-alive-idle: 600
+keep-alive-interval: 15
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+sniffer:
+  enable: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+      override-destination: true
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  force-domain:
+    - "+.v2ex.com"
+  skip-domain:
+    - "+.baidu.com"
+
+tun:
+  enable: true
+  stack: mixed
+  dns-hijack: ["any:53", "tcp://any:53"]
+  auto-route: true
+  auto-redirect: true
+  auto-detect-interface: true
+
+dns:
+  enable: true
+  listen: 0.0.0.0:1053
+  ipv6: false
+  respect-rules: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 28.0.0.1/8
+  fake-ip-filter-mode: blacklist
+  fake-ip-filter:
+    - "rule-set:private_domain"
+    - "rule-set:cn_domain"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "time.*.com"
+    - "+.market.xiaomi.com"
+  default-nameserver:
+    - 223.5.5.5
+  proxy-server-nameserver:
+    - "tls://223.5.5.5:853"
+  proxy-server-nameserver-policy:
+    "+.csnau.cn":
+      - "https://cn.ali-oss.cn:44443/dns-query/YANGJI_DOH_TOKEN"
+      - "https://hk.ali-oss.cn:44443/dns-query/YANGJI_DOH_TOKEN"
+  nameserver:
+    - "tls://223.5.5.5:853"
+    - "tls://223.6.6.6:853"
+    - "tls://1.12.12.12:853"
+  fallback:
+    - "tls://223.5.5.5:853"
+    - "tls://1.12.12.12:853"
+  nameserver-policy:
+    "m.dian115.com":
+      - "tls://223.5.5.5:853"
+      - "tls://1.12.12.12:853"
+
+proxy-groups:
+  # ---------- 自动测速：只选择当前可用的低延迟节点 ----------
+  - name: "🇭🇰 香港节点"
+    type: url-test
+    include-all-providers: true
+    filter: "(?i)(港|HK|Hong Kong|HongKong|hongkong)"
+    exclude-filter: "(?i)(\\[养鸡场\\]|剩余|到期|过期|官网|订阅|客服|邀请|注册|试用|失联|故障|维护|通知|公告|网址|防失联|重置|套餐|续费|购买)"
+    url: "http://cp.cloudflare.com/generate_204"
+    interval: 300
+    timeout: 5000
+    expected-status: 204
+    tolerance: 50
+    lazy: true
+    max-failed-times: 3
+
+  - name: "🇯🇵 日本节点"
+    type: url-test
+    include-all-providers: true
+    filter: "(?i)(日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan)"
+    exclude-filter: "(?i)(\\[养鸡场\\]|剩余|到期|过期|官网|订阅|客服|邀请|注册|试用|失联|故障|维护|通知|公告|网址|防失联|重置|套餐|续费|购买)"
+    url: "http://cp.cloudflare.com/generate_204"
+    interval: 300
+    timeout: 5000
+    expected-status: 204
+    tolerance: 50
+    lazy: true
+    max-failed-times: 3
+
+  - name: "🇺🇲 美国节点"
+    type: url-test
+    include-all-providers: true
+    filter: "(?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States)"
+    exclude-filter: "(?i)(\\[养鸡场\\]|剩余|到期|过期|官网|订阅|客服|邀请|注册|试用|失联|故障|维护|通知|公告|网址|防失联|重置|套餐|续费|购买)"
+    url: "http://cp.cloudflare.com/generate_204"
+    interval: 300
+    timeout: 5000
+    expected-status: 204
+    tolerance: 150
+    lazy: true
+    max-failed-times: 3
+
+  - name: "🇨🇳 台湾节点"
+    type: url-test
+    include-all-providers: true
+    filter: "(?i)(台|新北|彰化|TW|Taiwan)"
+    exclude-filter: "(?i)(\\[养鸡场\\]|剩余|到期|过期|官网|订阅|客服|邀请|注册|试用|失联|故障|维护|通知|公告|网址|防失联|重置|套餐|续费|购买)"
+    url: "http://cp.cloudflare.com/generate_204"
+    interval: 300
+    timeout: 5000
+    expected-status: 204
+    tolerance: 50
+    lazy: true
+    max-failed-times: 3
+
+  - name: "🇸🇬 狮城节点"
+    type: url-test
+    include-all-providers: true
+    filter: "(?i)(新加坡|坡|狮城|SG|Singapore)"
+    exclude-filter: "(?i)(\\[养鸡场\\]|剩余|到期|过期|官网|订阅|客服|邀请|注册|试用|失联|故障|维护|通知|公告|网址|防失联|重置|套餐|续费|购买)"
+    url: "http://cp.cloudflare.com/generate_204"
+    interval: 300
+    timeout: 5000
+    expected-status: 204
+    tolerance: 50
+    lazy: true
+    max-failed-times: 3
+
+  - name: "🇰🇷 韩国节点"
+    type: url-test
+    include-all-providers: true
+    filter: "(?i)(KR|Korea|KOR|首尔|韩|韓)"
+    exclude-filter: "(?i)(\\[养鸡场\\]|剩余|到期|过期|官网|订阅|客服|邀请|注册|试用|失联|故障|维护|通知|公告|网址|防失联|重置|套餐|续费|购买)"
+    url: "http://cp.cloudflare.com/generate_204"
+    interval: 300
+    timeout: 5000
+    expected-status: 204
+    tolerance: 50
+    lazy: true
+    max-failed-times: 3
+
+  - name: "♻️ 自动选择"
+    type: url-test
+    include-all-providers: true
+    exclude-filter: "(?i)(\\[养鸡场\\]|剩余|到期|过期|官网|订阅|客服|邀请|注册|试用|失联|故障|维护|通知|公告|网址|防失联|重置|套餐|续费|购买)"
+    url: "http://cp.cloudflare.com/generate_204"
+    interval: 300
+    timeout: 5000
+    expected-status: 204
+    tolerance: 50
+    lazy: false
+    max-failed-times: 3
+
+  # ---------- 养鸡场专用自动测速：只测 8 个代表节点，避免限流 ----------
+  - name: "🐔 养鸡场自动"
+    type: url-test
+    use:
+      - 养鸡场
+    filter: "(?i)(香港 01|香港 02|台湾 01|狮城 01|日本 01|美国 01|英国 01|德国 01)"
+    url: "http://cp.cloudflare.com/generate_204"
+    interval: 600
+    timeout: 8000
+    expected-status: 204
+    tolerance: 50
+    lazy: true
+    max-failed-times: 3
+
+  # ---------- 手动选择：不会自动切换 ----------
+  - name: "🚀 手动切换"
+    type: select
+    include-all-providers: true
+    exclude-filter: "(?i)(剩余|到期|过期|官网|订阅|客服|邀请|注册|试用|失联|故障|维护|通知|公告|网址|防失联|重置|套餐|续费|购买)"
+
+  # ---------- 故障转移：当前组不可用时自动检查下一组，最后退回 DIRECT ----------
+  - name: "🛡️ 故障转移"
+    type: fallback
+    proxies:
+      - "♻️ 自动选择"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🐔 养鸡场自动"
+      - "🚀 手动切换"
+      - DIRECT
+    url: "http://cp.cloudflare.com/generate_204"
+    interval: 300
+    timeout: 5000
+    expected-status: 204
+    lazy: false
+    max-failed-times: 3
+
+  - name: "🎥 奈飞节点"
+    type: select
+    include-all-providers: true
+    filter: "(?i)(NF|奈飞|解锁|Netflix|NETFLIX|Media)"
+    exclude-filter: "(?i)(剩余|到期|过期|官网|订阅|客服|邀请|注册|试用|失联|故障|维护|通知|公告|网址|防失联|重置|套餐|续费|购买)"
+
+  # ---------- 主入口：默认走故障转移，不直接固定某个节点 ----------
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - "🛡️ 故障转移"
+      - "♻️ 自动选择"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🐔 养鸡场自动"
+      - DIRECT
+      - "🚀 手动切换"
+
+  # ---------- PT、直连、拒绝：三个独立分组，便于以后手动修改 ----------
+  - name: "🎯 PT直连"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+
+  - name: "🎯 全球直连"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+
+  - name: "🛑 广告拦截"
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+
+  - name: "🍃 应用净化"
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+
+  - name: "📲 电报消息"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇸🇬 狮城节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "💬 Ai平台"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇸🇬 狮城节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "📹 油管视频"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇸🇬 狮城节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "🎥 奈飞视频"
+    type: select
+    proxies:
+      - "🎥 奈飞节点"
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇸🇬 狮城节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "📺 巴哈姆特"
+    type: select
+    proxies:
+      - "🇨🇳 台湾节点"
+      - "🚀 节点选择"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "📺 哔哩哔哩"
+    type: select
+    proxies:
+      - "🎯 全球直连"
+      - "🇨🇳 台湾节点"
+      - "🇭🇰 香港节点"
+
+  - name: "🌍 国外媒体"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "🌏 国内媒体"
+    type: select
+    proxies:
+      - DIRECT
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🚀 手动切换"
+
+  - name: "📢 谷歌FCM"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+  - name: "Ⓜ️ 微软Bing"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+  - name: "Ⓜ️ 微软云盘"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+  - name: "Ⓜ️ 微软服务"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+  - name: "🍎 苹果服务"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+  - name: "🎮 游戏平台"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+  - name: "🎶 网易音乐"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+
+  - name: "🐟 漏网之鱼"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - DIRECT
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🐔 养鸡场自动"
+      - "🚀 手动切换"
+
+rule-providers:
+  private_domain: {type: http, behavior: domain, format: mrs, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs", path: "./rule_provider/private_domain.mrs", interval: 86400}
+  cn_domain: {type: http, behavior: domain, format: mrs, url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/cn.mrs", path: "./rule_provider/cn_domain.mrs", interval: 86400}
+  lan: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/LocalAreaNetwork.list", path: "./rule_provider/lan.list", interval: 86400}
+  unban: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/UnBan.list", path: "./rule_provider/unban.list", interval: 86400}
+  ad: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/BanAD.list", path: "./rule_provider/ad.list", interval: 86400}
+  app-ad: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/BanProgramAD.list", path: "./rule_provider/app-ad.list", interval: 86400}
+  google-fcm: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/GoogleFCM.list", path: "./rule_provider/google-fcm.list", interval: 86400}
+  google-cn: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/GoogleCN.list", path: "./rule_provider/google-cn.list", interval: 86400}
+  steam-cn: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/SteamCN.list", path: "./rule_provider/steam-cn.list", interval: 86400}
+  bing: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Bing.list", path: "./rule_provider/bing.list", interval: 86400}
+  onedrive: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/OneDrive.list", path: "./rule_provider/onedrive.list", interval: 86400}
+  microsoft: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Microsoft.list", path: "./rule_provider/microsoft.list", interval: 86400}
+  apple: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Apple.list", path: "./rule_provider/apple.list", interval: 86400}
+  telegram: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Telegram.list", path: "./rule_provider/telegram.list", interval: 86400}
+  ai: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/AI.list", path: "./rule_provider/ai.list", interval: 86400}
+  openai: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/OpenAi.list", path: "./rule_provider/openai.list", interval: 86400}
+  netease-music: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/NetEaseMusic.list", path: "./rule_provider/netease-music.list", interval: 86400}
+  epic: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Epic.list", path: "./rule_provider/epic.list", interval: 86400}
+  origin: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Origin.list", path: "./rule_provider/origin.list", interval: 86400}
+  sony: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Sony.list", path: "./rule_provider/sony.list", interval: 86400}
+  steam: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Steam.list", path: "./rule_provider/steam.list", interval: 86400}
+  nintendo: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Nintendo.list", path: "./rule_provider/nintendo.list", interval: 86400}
+  youtube: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/YouTube.list", path: "./rule_provider/youtube.list", interval: 86400}
+  netflix: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Netflix.list", path: "./rule_provider/netflix.list", interval: 86400}
+  bahamut: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Bahamut.list", path: "./rule_provider/bahamut.list", interval: 86400}
+  bilibili-hmt: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/BilibiliHMT.list", path: "./rule_provider/bilibili-hmt.list", interval: 86400}
+  bilibili: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Bilibili.list", path: "./rule_provider/bilibili.list", interval: 86400}
+  china-media: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ChinaMedia.list", path: "./rule_provider/china-media.list", interval: 86400}
+  proxy-media: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ProxyMedia.list", path: "./rule_provider/proxy-media.list", interval: 86400}
+  gfw: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ProxyGFWlist.list", path: "./rule_provider/gfw.list", interval: 86400}
+  china-domain: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ChinaDomain.list", path: "./rule_provider/china-domain.list", interval: 86400}
+  china-company-ip: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ChinaCompanyIp.list", path: "./rule_provider/china-company-ip.list", interval: 86400}
+  download: {type: http, behavior: classical, format: text, url: "https://testingcf.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Download.list", path: "./rule_provider/download.list", interval: 86400}
+  pt: {type: http, behavior: classical, format: text, url: "https://cdn.jsdelivr.net/gh/jiangbkvir/proxy_config@master/pt.list", path: "./rule_provider/pt.list", interval: 86400}
+
+rules:
+  # ==================== 自定义拒绝（手动添加，优先于 PT 和普通直连） ====================
+  # - DOMAIN-SUFFIX,example.com,🛑 广告拦截
+  # - DOMAIN,host.example.com,🛑 广告拦截
+  # - IP-CIDR,192.0.2.0/24,🛑 广告拦截,no-resolve
+
+  # ==================== 自定义直连（手动添加） ====================
+  # - DOMAIN-SUFFIX,example.com,🎯 全球直连
+  # - DOMAIN,host.example.com,🎯 全球直连
+  # - IP-CIDR,192.0.2.0/24,🎯 全球直连,no-resolve
+
+  # ==================== PT 站点直连：域名来自远程 pt.list，端口兜底 ====================
+  - RULE-SET,pt,🎯 PT直连
+  - DST-PORT,51413,🎯 PT直连
+  - DST-PORT,26495,🎯 PT直连
+  - SRC-PORT,51413,🎯 PT直连
+  - SRC-PORT,26495,🎯 PT直连
+
+  # ==================== 局域网、白名单、广告 ====================
+  - RULE-SET,lan,🎯 全球直连
+  - RULE-SET,unban,🎯 全球直连
+  - RULE-SET,ad,🛑 广告拦截
+  - RULE-SET,app-ad,🍃 应用净化
+
+  # ==================== 应用与服务 ====================
+  - RULE-SET,google-fcm,📢 谷歌FCM
+  - RULE-SET,google-cn,🎯 全球直连
+  - RULE-SET,steam-cn,🎯 全球直连
+  - RULE-SET,bing,Ⓜ️ 微软Bing
+  - RULE-SET,onedrive,Ⓜ️ 微软云盘
+  - RULE-SET,microsoft,Ⓜ️ 微软服务
+  - RULE-SET,apple,🍎 苹果服务
+  - RULE-SET,telegram,📲 电报消息
+  - RULE-SET,ai,💬 Ai平台
+  - RULE-SET,openai,💬 Ai平台
+  - RULE-SET,netease-music,🎶 网易音乐
+  - RULE-SET,epic,🎮 游戏平台
+  - RULE-SET,origin,🎮 游戏平台
+  - RULE-SET,sony,🎮 游戏平台
+  - RULE-SET,steam,🎮 游戏平台
+  - RULE-SET,nintendo,🎮 游戏平台
+  - RULE-SET,youtube,📹 油管视频
+  - RULE-SET,netflix,🎥 奈飞视频
+  - RULE-SET,bahamut,📺 巴哈姆特
+  - RULE-SET,bilibili-hmt,📺 哔哩哔哩
+  - RULE-SET,bilibili,📺 哔哩哔哩
+  - RULE-SET,china-media,🌏 国内媒体
+  - RULE-SET,proxy-media,🌍 国外媒体
+
+  # ==================== 下载优先于 GFW 代理解析 ====================
+  - RULE-SET,download,🎯 全球直连
+
+  # ==================== 国外、国内与兜底 ====================
+  - RULE-SET,gfw,🚀 节点选择
+  - RULE-SET,china-domain,🎯 全球直连
+  - RULE-SET,china-company-ip,🎯 全球直连
+  - GEOIP,CN,🎯 全球直连
+  - MATCH,🐟 漏网之鱼

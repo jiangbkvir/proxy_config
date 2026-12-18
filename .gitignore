@@ -5,6 +5,7 @@
 RuleSet/
 ./RuleSet/
 *.yaml
+!clash.yaml
 
 # === 代理配置缓存文件 ===
 # 下载的代理配置文件，由Clash自动下载和管理
