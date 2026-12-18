@@ -1,0 +1,1205 @@
+# ACL4SSR 完整版：只负责订阅更新、节点过滤和规则更新。
+#
+# 本文件故意不包含 dns、fake-ip、tun、端口、mode、external-controller 等客户端设置。
+# Clash Verge Rev / Mihomo / OpenClash 会使用各自客户端的全局设置。
+#
+# 使用前请把 SUB1_URL、SUB2_URL 替换成实际的 Clash/Mihomo 订阅地址。
+# 若需要更多订阅，复制 sub2 块并修改 provider 名称、URL 和前缀；path 无需填写。
+
+proxy-providers:
+  sub1:
+    type: http
+    url: "SUB1_URL"
+    interval: 3600
+    header:
+      User-Agent:
+        - "clash.meta"
+    health-check:
+      enable: true
+      interval: 600
+      url: "http://www.gstatic.com/generate_204"
+    override:
+      additional-prefix: "[SUB1] "
+
+  sub2:
+    type: http
+    url: "SUB2_URL"
+    interval: 3600
+    header:
+      User-Agent:
+        - "clash.meta"
+    health-check:
+      enable: true
+      interval: 600
+      url: "http://www.gstatic.com/generate_204"
+    override:
+      additional-prefix: "[SUB2] "
+
+  # sub3:
+  #   type: http
+  #   url: "SUB3_URL"
+  #   interval: 3600
+  #   header:
+  #     User-Agent:
+  #       - "clash.meta"
+  #   health-check:
+  #     enable: true
+  #     interval: 600
+  #     url: "http://www.gstatic.com/generate_204"
+  #   override:
+  #     additional-prefix: "[SUB3] "
+
+proxy-groups:
+  - name: "🇭🇰 香港节点"
+    type: url-test
+    include-all-providers: true
+    filter: "(?i)(港|HK|Hong Kong|HongKong|hongkong)"
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🇯🇵 日本节点"
+    type: url-test
+    include-all-providers: true
+    filter: "(?i)(日本|川日|东京|大阪|泉日|埼玉|沪日|深日|JP|Japan)"
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🇺🇲 美国节点"
+    type: url-test
+    include-all-providers: true
+    filter: "(?i)(美|波特兰|达拉斯|俄勒冈|凤凰城|费利蒙|硅谷|拉斯维加斯|洛杉矶|圣何塞|圣克拉拉|西雅图|芝加哥|US|United States)"
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 150
+
+  - name: "🇨🇳 台湾节点"
+    type: url-test
+    include-all-providers: true
+    filter: "(?i)(台|新北|彰化|TW|Taiwan)"
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🇸🇬 狮城节点"
+    type: url-test
+    include-all-providers: true
+    filter: "(?i)(新加坡|坡|狮城|SG|Singapore)"
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🇰🇷 韩国节点"
+    type: url-test
+    include-all-providers: true
+    filter: "(?i)(KR|Korea|KOR|首尔|韩|韓)"
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "♻️ 自动选择"
+    type: url-test
+    include-all-providers: true
+    exclude-filter: "(?i)(剩余|到期|过期|官网|订阅|客服|邀请|注册|试用|失联|故障|维护|通知|公告|网址|防失联|重置|套餐|续费|购买)"
+    url: "http://www.gstatic.com/generate_204"
+    interval: 300
+    tolerance: 50
+
+  - name: "🚀 手动切换"
+    type: select
+    include-all-providers: true
+    exclude-filter: "(?i)(剩余|到期|过期|官网|订阅|客服|邀请|注册|试用|失联|故障|维护|通知|公告|网址|防失联|重置|套餐|续费|购买)"
+
+  - name: "🎥 奈飞节点"
+    type: select
+    include-all-providers: true
+    filter: "(?i)(NF|奈飞|解锁|Netflix|NETFLIX|Media)"
+
+  - name: "🚀 节点选择"
+    type: select
+    proxies:
+      - "♻️ 自动选择"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "🎯 全球直连"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+
+  - name: "🛑 广告拦截"
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+
+  - name: "🍃 应用净化"
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+
+  - name: "📲 电报消息"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇸🇬 狮城节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "💬 Ai平台"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇸🇬 狮城节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "📹 油管视频"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇸🇬 狮城节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "🎥 奈飞视频"
+    type: select
+    proxies:
+      - "🎥 奈飞节点"
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇸🇬 狮城节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "📺 巴哈姆特"
+    type: select
+    proxies:
+      - "🇨🇳 台湾节点"
+      - "🚀 节点选择"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "📺 哔哩哔哩"
+    type: select
+    proxies:
+      - "🎯 全球直连"
+      - "🇨🇳 台湾节点"
+      - "🇭🇰 香港节点"
+
+  - name: "🌍 国外媒体"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+      - DIRECT
+
+  - name: "🌏 国内媒体"
+    type: select
+    proxies:
+      - DIRECT
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🚀 手动切换"
+
+  - name: "📢 谷歌FCM"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+  - name: "Ⓜ️ 微软Bing"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+  - name: "Ⓜ️ 微软云盘"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+  - name: "Ⓜ️ 微软服务"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+  - name: "🍎 苹果服务"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+  - name: "🎮 游戏平台"
+    type: select
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "🇺🇲 美国节点"
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+  - name: "🎶 网易音乐"
+    type: select
+    include-all-providers: true
+    filter: "(?i)(网易|音乐|解锁|Music|NetEase)"
+    proxies:
+      - DIRECT
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+
+  - name: "🐟 漏网之鱼"
+    type: select
+    proxies:
+      - "🚀 节点选择"
+      - "♻️ 自动选择"
+      - DIRECT
+      - "🇭🇰 香港节点"
+      - "🇨🇳 台湾节点"
+      - "🇸🇬 狮城节点"
+      - "🇯🇵 日本节点"
+      - "🇺🇲 美国节点"
+      - "🇰🇷 韩国节点"
+      - "🚀 手动切换"
+
+rule-providers:
+  lan:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/LocalAreaNetwork.list"
+    path: ./rule_provider/lan.list
+    interval: 86400
+  unban:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/UnBan.list"
+    path: ./rule_provider/unban.list
+    interval: 86400
+  ad:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/BanAD.list"
+    path: ./rule_provider/ad.list
+    interval: 86400
+  app-ad:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/BanProgramAD.list"
+    path: ./rule_provider/app-ad.list
+    interval: 86400
+  google-fcm:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/GoogleFCM.list"
+    path: ./rule_provider/google-fcm.list
+    interval: 86400
+  google-cn:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/GoogleCN.list"
+    path: ./rule_provider/google-cn.list
+    interval: 86400
+  steam-cn:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/SteamCN.list"
+    path: ./rule_provider/steam-cn.list
+    interval: 86400
+  bing:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Bing.list"
+    path: ./rule_provider/bing.list
+    interval: 86400
+  onedrive:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/OneDrive.list"
+    path: ./rule_provider/onedrive.list
+    interval: 86400
+  microsoft:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Microsoft.list"
+    path: ./rule_provider/microsoft.list
+    interval: 86400
+  apple:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Apple.list"
+    path: ./rule_provider/apple.list
+    interval: 86400
+  telegram:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Telegram.list"
+    path: ./rule_provider/telegram.list
+    interval: 86400
+  ai:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/AI.list"
+    path: ./rule_provider/ai.list
+    interval: 86400
+  openai:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/OpenAi.list"
+    path: ./rule_provider/openai.list
+    interval: 86400
+  netease-music:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/NetEaseMusic.list"
+    path: ./rule_provider/netease-music.list
+    interval: 86400
+  epic:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Epic.list"
+    path: ./rule_provider/epic.list
+    interval: 86400
+  origin:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Origin.list"
+    path: ./rule_provider/origin.list
+    interval: 86400
+  sony:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Sony.list"
+    path: ./rule_provider/sony.list
+    interval: 86400
+  steam:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Steam.list"
+    path: ./rule_provider/steam.list
+    interval: 86400
+  nintendo:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Nintendo.list"
+    path: ./rule_provider/nintendo.list
+    interval: 86400
+  youtube:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/YouTube.list"
+    path: ./rule_provider/youtube.list
+    interval: 86400
+  netflix:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Netflix.list"
+    path: ./rule_provider/netflix.list
+    interval: 86400
+  bahamut:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Bahamut.list"
+    path: ./rule_provider/bahamut.list
+    interval: 86400
+  bilibili-hmt:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/BilibiliHMT.list"
+    path: ./rule_provider/bilibili-hmt.list
+    interval: 86400
+  bilibili:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Ruleset/Bilibili.list"
+    path: ./rule_provider/bilibili.list
+    interval: 86400
+  china-media:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ChinaMedia.list"
+    path: ./rule_provider/china-media.list
+    interval: 86400
+  proxy-media:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ProxyMedia.list"
+    path: ./rule_provider/proxy-media.list
+    interval: 86400
+  gfw:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ProxyGFWlist.list"
+    path: ./rule_provider/gfw.list
+    interval: 86400
+  china-domain:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ChinaDomain.list"
+    path: ./rule_provider/china-domain.list
+    interval: 86400
+  china-company-ip:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/ChinaCompanyIp.list"
+    path: ./rule_provider/china-company-ip.list
+    interval: 86400
+  download:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/ACL4SSR/ACL4SSR@master/Clash/Download.list"
+    path: ./rule_provider/download.list
+    interval: 86400
+  pt:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://cdn.jsdelivr.net/gh/jiangbkvir/proxy_config@master/pt.list"
+    path: ./rule_provider/pt.list
+    interval: 86400
+
+rules:
+  - RULE-SET,pt,🎯 全球直连
+  # ==================== PT 站点直连（PT-depiler 全部 434 个定义，585 个域名） ====================
+  - DOMAIN-SUFFIX,0cili.com,🎯 全球直连
+  - DOMAIN-SUFFIX,0cili.my,🎯 全球直连
+  - DOMAIN-SUFFIX,0dayfiles.net,🎯 全球直连
+  - DOMAIN-SUFFIX,0magnet.com,🎯 全球直连
+  - DOMAIN-SUFFIX,1337x.st,🎯 全球直连
+  - DOMAIN-SUFFIX,1337x.to,🎯 全球直连
+  - DOMAIN-SUFFIX,13city.org,🎯 全球直连
+  - DOMAIN-SUFFIX,13mag.net,🎯 全球直连
+  - DOMAIN-SUFFIX,16mag.net,🎯 全球直连
+  - DOMAIN-SUFFIX,1cili.com,🎯 全球直连
+  - DOMAIN-SUFFIX,1czr17js.529075.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,1ptba.com,🎯 全球直连
+  - DOMAIN-SUFFIX,52movie.top,🎯 全球直连
+  - DOMAIN-SUFFIX,52pt.site,🎯 全球直连
+  - DOMAIN-SUFFIX,5dnq5vkq.529076.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,7mag.net,🎯 全球直连
+  - DOMAIN-SUFFIX,8ci.li,🎯 全球直连
+  - DOMAIN-SUFFIX,97q.org,🎯 全球直连
+  - DOMAIN-SUFFIX,acg.rip,🎯 全球直连
+  - DOMAIN-SUFFIX,agsvpt.com,🎯 全球直连
+  - DOMAIN-SUFFIX,aidoru-online.me,🎯 全球直连
+  - DOMAIN-SUFFIX,aither.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,alpharatio.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,anibt.net,🎯 全球直连
+  - DOMAIN-SUFFIX,aniliberty.top,🎯 全球直连
+  - DOMAIN-SUFFIX,animebytes.tv,🎯 全球直连
+  - DOMAIN-SUFFIX,animeclipse.com,🎯 全球直连
+  - DOMAIN-SUFFIX,animelovers.club,🎯 全球直连
+  - DOMAIN-SUFFIX,animetosho.org,🎯 全球直连
+  - DOMAIN-SUFFIX,animez.to,🎯 全球直连
+  - DOMAIN-SUFFIX,anirena.com,🎯 全球直连
+  - DOMAIN-SUFFIX,anthelion.me,🎯 全球直连
+  - DOMAIN-SUFFIX,archive.org,🎯 全球直连
+  - DOMAIN-SUFFIX,asmrpt.org,🎯 全球直连
+  - DOMAIN-SUFFIX,asnet.pw,🎯 全球直连
+  - DOMAIN-SUFFIX,audiences.me,🎯 全球直连
+  - DOMAIN-SUFFIX,audiobookbay.fi,🎯 全球直连
+  - DOMAIN-SUFFIX,audiobookbay.is,🎯 全球直连
+  - DOMAIN-SUFFIX,audiobookbay.lu,🎯 全球直连
+  - DOMAIN-SUFFIX,audiobookbay.se,🎯 全球直连
+  - DOMAIN-SUFFIX,audiobookbay.ws,🎯 全球直连
+  - DOMAIN-SUFFIX,audionews.org,🎯 全球直连
+  - DOMAIN-SUFFIX,aura4k.net,🎯 全球直连
+  - DOMAIN-SUFFIX,avgv.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,avistaz.to,🎯 全球直连
+  - DOMAIN-SUFFIX,awesome-hd.me,🎯 全球直连
+  - DOMAIN-SUFFIX,azusa.wiki,🎯 全球直连
+  - DOMAIN-SUFFIX,baconbits.org,🎯 全球直连
+  - DOMAIN-SUFFIX,bakabt.me,🎯 全球直连
+  - DOMAIN-SUFFIX,bangumi.moe,🎯 全球直连
+  - DOMAIN-SUFFIX,bbs.yzyy.asia,🎯 全球直连
+  - DOMAIN-SUFFIX,beitai.pt,🎯 全球直连
+  - DOMAIN-SUFFIX,bemaniso.ws,🎯 全球直连
+  - DOMAIN-SUFFIX,beta.traxary.com,🎯 全球直连
+  - DOMAIN-SUFFIX,beyond-hd.me,🎯 全球直连
+  - DOMAIN-SUFFIX,bibliotik.me,🎯 全球直连
+  - DOMAIN-SUFFIX,bigfangroup.org,🎯 全球直连
+  - DOMAIN-SUFFIX,bilibili.download,🎯 全球直连
+  - DOMAIN-SUFFIX,bitbr.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,bitporn.eu,🎯 全球直连
+  - DOMAIN-SUFFIX,bitpt.cn,🎯 全球直连
+  - DOMAIN-SUFFIX,blueroms.ws,🎯 全球直连
+  - DOMAIN-SUFFIX,blutopia.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,broadcasthe.net,🎯 全球直连
+  - DOMAIN-SUFFIX,brokenstones.is,🎯 全球直连
+  - DOMAIN-SUFFIX,bt.etree.org,🎯 全球直连
+  - DOMAIN-SUFFIX,bt.neu6.edu.cn,🎯 全球直连
+  - DOMAIN-SUFFIX,btmulu.beauty,🎯 全球直连
+  - DOMAIN-SUFFIX,btmulu.cfd,🎯 全球直连
+  - DOMAIN-SUFFIX,btmulu.cyou,🎯 全球直连
+  - DOMAIN-SUFFIX,btmulu.help,🎯 全球直连
+  - DOMAIN-SUFFIX,btmulu.live,🎯 全球直连
+  - DOMAIN-SUFFIX,bwtorrents.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,bwtorrents.tv,🎯 全球直连
+  - DOMAIN-SUFFIX,bwtorrents.us,🎯 全球直连
+  - DOMAIN-SUFFIX,bwtorrents.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,byr.pt,🎯 全球直连
+  - DOMAIN-SUFFIX,byrutgame.org,🎯 全球直连
+  - DOMAIN-SUFFIX,c411.org,🎯 全球直连
+  - DOMAIN-SUFFIX,cangbao.ge,🎯 全球直连
+  - DOMAIN-SUFFIX,capybarabr.com,🎯 全球直连
+  - DOMAIN-SUFFIX,carpt.net,🎯 全球直连
+  - DOMAIN-SUFFIX,cathode-ray.tube,🎯 全球直连
+  - DOMAIN-SUFFIX,catorrent.net,🎯 全球直连
+  - DOMAIN-SUFFIX,cc.mypt.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,ccfbits.org,🎯 全球直连
+  - DOMAIN-SUFFIX,cf.hdkylin.com,🎯 全球直连
+  - DOMAIN-SUFFIX,cgpeers.to,🎯 全球直连
+  - DOMAIN-SUFFIX,cili.info,🎯 全球直连
+  - DOMAIN-SUFFIX,cili.uk,🎯 全球直连
+  - DOMAIN-SUFFIX,cinemageddon.net,🎯 全球直连
+  - DOMAIN-SUFFIX,cinematik.net,🎯 全球直连
+  - DOMAIN-SUFFIX,cinemaz.to,🎯 全球直连
+  - DOMAIN-SUFFIX,classic.torrentday.com,🎯 全球直连
+  - DOMAIN-SUFFIX,clearjav.com,🎯 全球直连
+  - DOMAIN-SUFFIX,clmclm.com,🎯 全球直连
+  - DOMAIN-SUFFIX,club.hares.top,🎯 全球直连
+  - DOMAIN-SUFFIX,cnlang.org,🎯 全球直连
+  - DOMAIN-SUFFIX,cnscg.club,🎯 全球直连
+  - DOMAIN-SUFFIX,colapt.com,🎯 全球直连
+  - DOMAIN-SUFFIX,concen.org,🎯 全球直连
+  - DOMAIN-SUFFIX,concertos.live,🎯 全球直连
+  - DOMAIN-SUFFIX,crabpt.vip,🎯 全球直连
+  - DOMAIN-SUFFIX,crackingpatching.com,🎯 全球直连
+  - DOMAIN-SUFFIX,cspt.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,cspt.date,🎯 全球直连
+  - DOMAIN-SUFFIX,cspt.top,🎯 全球直连
+  - DOMAIN-SUFFIX,cusat.win,🎯 全球直连
+  - DOMAIN-SUFFIX,cyanbug.net,🎯 全球直连
+  - DOMAIN-SUFFIX,dajiao.cyou,🎯 全球直连
+  - DOMAIN-SUFFIX,damag.net,🎯 全球直连
+  - DOMAIN-SUFFIX,danishbytes.club,🎯 全球直连
+  - DOMAIN-SUFFIX,darkfox8.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,darkland.top,🎯 全球直连
+  - DOMAIN-SUFFIX,darkpeers.org,🎯 全球直连
+  - DOMAIN-SUFFIX,datascene.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,desigaane.rocks,🎯 全球直连
+  - DOMAIN-SUFFIX,desitorrents.rocks,🎯 全球直连
+  - DOMAIN-SUFFIX,desitorrents.tv,🎯 全球直连
+  - DOMAIN-SUFFIX,dicmusic.com,🎯 全球直连
+  - DOMAIN-SUFFIX,digitalcore.club,🎯 全球直连
+  - DOMAIN-SUFFIX,dirtybytes.net,🎯 全球直连
+  - DOMAIN-SUFFIX,discfan.net,🎯 全球直连
+  - DOMAIN-SUFFIX,divxtotal.foo,🎯 全球直连
+  - DOMAIN-SUFFIX,dragonhd.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,dreadvault.org,🎯 全球直连
+  - DOMAIN-SUFFIX,dstudio.me,🎯 全球直连
+  - DOMAIN-SUFFIX,dubhe.site,🎯 全球直连
+  - DOMAIN-SUFFIX,duckboobee.org,🎯 全球直连
+  - DOMAIN-SUFFIX,dxdhd.com,🎯 全球直连
+  - DOMAIN-SUFFIX,e-hentai.org,🎯 全球直连
+  - DOMAIN-SUFFIX,eiga.moi,🎯 全球直连
+  - DOMAIN-SUFFIX,emparadise.rs,🎯 全球直连
+  - DOMAIN-SUFFIX,empornium.sx,🎯 全球直连
+  - DOMAIN-SUFFIX,emu-warez.com,🎯 全球直连
+  - DOMAIN-SUFFIX,epublibre.org,🎯 全球直连
+  - DOMAIN-SUFFIX,et8.org,🎯 全球直连
+  - DOMAIN-SUFFIX,exhentai.org,🎯 全球直连
+  - DOMAIN-SUFFIX,exoticaz.to,🎯 全球直连
+  - DOMAIN-SUFFIX,ext.to,🎯 全球直连
+  - DOMAIN-SUFFIX,extranet.torrentbay.st,🎯 全球直连
+  - DOMAIN-SUFFIX,extremlymtorrents.ws,🎯 全球直连
+  - DOMAIN-SUFFIX,eztv.tf,🎯 全球直连
+  - DOMAIN-SUFFIX,eztv.wf,🎯 全球直连
+  - DOMAIN-SUFFIX,eztv.yt,🎯 全球直连
+  - DOMAIN-SUFFIX,eztv1.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,eztvx.to,🎯 全球直连
+  - DOMAIN-SUFFIX,fappaizuri.me,🎯 全球直连
+  - DOMAIN-SUFFIX,fearnopeer.com,🎯 全球直连
+  - DOMAIN-SUFFIX,femdomcult.org,🎯 全球直连
+  - DOMAIN-SUFFIX,filelist.io,🎯 全球直连
+  - DOMAIN-SUFFIX,filemood.com,🎯 全球直连
+  - DOMAIN-SUFFIX,filept.com,🎯 全球直连
+  - DOMAIN-SUFFIX,freebfg.org,🎯 全球直连
+  - DOMAIN-SUFFIX,freejavtorrent.com,🎯 全球直连
+  - DOMAIN-SUFFIX,fsm.name,🎯 全球直连
+  - DOMAIN-SUFFIX,gainbound.net,🎯 全球直连
+  - DOMAIN-SUFFIX,gamegamept.com,🎯 全球直连
+  - DOMAIN-SUFFIX,gay-torrents.net,🎯 全球直连
+  - DOMAIN-SUFFIX,gay-torrents.org,🎯 全球直连
+  - DOMAIN-SUFFIX,gaytor.rent,🎯 全球直连
+  - DOMAIN-SUFFIX,gazellegames.net,🎯 全球直连
+  - DOMAIN-SUFFIX,gemini-tracker.org,🎯 全球直连
+  - DOMAIN-SUFFIX,generation-free.org,🎯 全球直连
+  - DOMAIN-SUFFIX,getmag.net,🎯 全球直连
+  - DOMAIN-SUFFIX,gfxpeers.net,🎯 全球直连
+  - DOMAIN-SUFFIX,greatposterwall.com,🎯 全球直连
+  - DOMAIN-SUFFIX,h5.m-team.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,haidan.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,happyfappy.net,🎯 全球直连
+  - DOMAIN-SUFFIX,hawke.uno,🎯 全球直连
+  - DOMAIN-SUFFIX,hd-space.org,🎯 全球直连
+  - DOMAIN-SUFFIX,hd-torrents.me,🎯 全球直连
+  - DOMAIN-SUFFIX,hd-torrents.net,🎯 全球直连
+  - DOMAIN-SUFFIX,hd-torrents.org,🎯 全球直连
+  - DOMAIN-SUFFIX,hd-united.vn,🎯 全球直连
+  - DOMAIN-SUFFIX,hd.ai,🎯 全球直连
+  - DOMAIN-SUFFIX,hd4.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,hdarea.club,🎯 全球直连
+  - DOMAIN-SUFFIX,hdatmos.club,🎯 全球直连
+  - DOMAIN-SUFFIX,hdbao.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,hdbits.org,🎯 全球直连
+  - DOMAIN-SUFFIX,hdcity.city,🎯 全球直连
+  - DOMAIN-SUFFIX,hdcity.leniter.org,🎯 全球直连
+  - DOMAIN-SUFFIX,hdcity.work,🎯 全球直连
+  - DOMAIN-SUFFIX,hddisk.org,🎯 全球直连
+  - DOMAIN-SUFFIX,hdf.world,🎯 全球直连
+  - DOMAIN-SUFFIX,hdfans.org,🎯 全球直连
+  - DOMAIN-SUFFIX,hdfun.me,🎯 全球直连
+  - DOMAIN-SUFFIX,hdhome.org,🎯 全球直连
+  - DOMAIN-SUFFIX,hdkyl.in,🎯 全球直连
+  - DOMAIN-SUFFIX,hdmayi.com,🎯 全球直连
+  - DOMAIN-SUFFIX,hdpt.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,hdroute.org,🎯 全球直连
+  - DOMAIN-SUFFIX,hdsky.me,🎯 全球直连
+  - DOMAIN-SUFFIX,hdstreet.club,🎯 全球直连
+  - DOMAIN-SUFFIX,hdtime.org,🎯 全球直连
+  - DOMAIN-SUFFIX,hdts.ru,🎯 全球直连
+  - DOMAIN-SUFFIX,hdvideo.top,🎯 全球直连
+  - DOMAIN-SUFFIX,hdwing.org,🎯 全球直连
+  - DOMAIN-SUFFIX,hellenic-hd.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,hhan.club,🎯 全球直连
+  - DOMAIN-SUFFIX,hhanclub.net,🎯 全球直连
+  - DOMAIN-SUFFIX,hitpt.com,🎯 全球直连
+  - DOMAIN-SUFFIX,hitpt.org,🎯 全球直连
+  - DOMAIN-SUFFIX,homiehelpdesk.net,🎯 全球直连
+  - DOMAIN-SUFFIX,hspt.club,🎯 全球直连
+  - DOMAIN-SUFFIX,htpt.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,hudbt.hust.edu.cn,🎯 全球直连
+  - DOMAIN-SUFFIX,hxpt.org,🎯 全球直连
+  - DOMAIN-SUFFIX,i5s2o6zc.8800594.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,ianon.app,🎯 全球直连
+  - DOMAIN-SUFFIX,icc2022.com,🎯 全球直连
+  - DOMAIN-SUFFIX,ihdbits.me,🎯 全球直连
+  - DOMAIN-SUFFIX,infinityhd.net,🎯 全球直连
+  - DOMAIN-SUFFIX,iptorrents.com,🎯 全球直连
+  - DOMAIN-SUFFIX,iwnczqz9.8800592.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,joyhd.net,🎯 全球直连
+  - DOMAIN-SUFFIX,jpopsuki.eu,🎯 全球直连
+  - DOMAIN-SUFFIX,jptv.club,🎯 全球直连
+  - DOMAIN-SUFFIX,jptv4.us,🎯 全球直连
+  - DOMAIN-SUFFIX,k1dmgrpo.8800593.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,kamept.com,🎯 全球直连
+  - DOMAIN-SUFFIX,karagarga.in,🎯 全球直连
+  - DOMAIN-SUFFIX,kattracker.com,🎯 全球直连
+  - DOMAIN-SUFFIX,kick4ss.com,🎯 全球直连
+  - DOMAIN-SUFFIX,kickass.torrentbay.st,🎯 全球直连
+  - DOMAIN-SUFFIX,kickass.torrentsbay.org,🎯 全球直连
+  - DOMAIN-SUFFIX,kickasst.net,🎯 全球直连
+  - DOMAIN-SUFFIX,kickasstorrents.bz,🎯 全球直连
+  - DOMAIN-SUFFIX,kickasstorrents.id,🎯 全球直连
+  - DOMAIN-SUFFIX,kickasstorrents.ninjaproxy1.com,🎯 全球直连
+  - DOMAIN-SUFFIX,kickasstorrents.proxyninja.org,🎯 全球直连
+  - DOMAIN-SUFFIX,kimoji.club,🎯 全球直连
+  - DOMAIN-SUFFIX,kkat.net,🎯 全球直连
+  - DOMAIN-SUFFIX,kkickass.com,🎯 全球直连
+  - DOMAIN-SUFFIX,knaben.org,🎯 全球直连
+  - DOMAIN-SUFFIX,kp.m-team.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,kufei.org,🎯 全球直连
+  - DOMAIN-SUFFIX,kufirc.com,🎯 全球直连
+  - DOMAIN-SUFFIX,lat-team.com,🎯 全球直连
+  - DOMAIN-SUFFIX,learnflakes.net,🎯 全球直连
+  - DOMAIN-SUFFIX,leaves.red,🎯 全球直连
+  - DOMAIN-SUFFIX,lemonhd.club,🎯 全球直连
+  - DOMAIN-SUFFIX,lemonhd.net,🎯 全球直连
+  - DOMAIN-SUFFIX,lemonhd.org,🎯 全球直连
+  - DOMAIN-SUFFIX,limetorrents.fun,🎯 全球直连
+  - DOMAIN-SUFFIX,limetorrents.torrentbay.st,🎯 全球直连
+  - DOMAIN-SUFFIX,limetorrents.torrentsbay.org,🎯 全球直连
+  - DOMAIN-SUFFIX,linuxtracker.org,🎯 全球直连
+  - DOMAIN-SUFFIX,longpt.org,🎯 全球直连
+  - DOMAIN-SUFFIX,looptorrent.net,🎯 全球直连
+  - DOMAIN-SUFFIX,losslessclub.com,🎯 全球直连
+  - DOMAIN-SUFFIX,lp-bits.com,🎯 全球直连
+  - DOMAIN-SUFFIX,lst.gg,🎯 全球直连
+  - DOMAIN-SUFFIX,luminarr.me,🎯 全球直连
+  - DOMAIN-SUFFIX,lztr.me,🎯 全球直连
+  - DOMAIN-SUFFIX,magnetcatcat.com,🎯 全球直连
+  - DOMAIN-SUFFIX,magnetdownload.com,🎯 全球直连
+  - DOMAIN-SUFFIX,magnetz.eu,🎯 全球直连
+  - DOMAIN-SUFFIX,marchcms.org,🎯 全球直连
+  - DOMAIN-SUFFIX,megapeer.vip,🎯 全球直连
+  - DOMAIN-SUFFIX,midnightscene.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,mikanani.me,🎯 全球直连
+  - DOMAIN-SUFFIX,milkie.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,mine.pt,🎯 全球直连
+  - DOMAIN-SUFFIX,mixtapetorrent.com,🎯 全球直连
+  - DOMAIN-SUFFIX,moecat.best,🎯 全球直连
+  - DOMAIN-SUFFIX,momentpt.top,🎯 全球直连
+  - DOMAIN-SUFFIX,monikadesign.uk,🎯 全球直连
+  - DOMAIN-SUFFIX,mooko.org,🎯 全球直连
+  - DOMAIN-SUFFIX,morethantv.me,🎯 全球直连
+  - DOMAIN-SUFFIX,mua.xloli.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,musopia.vip,🎯 全球直连
+  - DOMAIN-SUFFIX,myanonamouse.net,🎯 全球直连
+  - DOMAIN-SUFFIX,myporn.club,🎯 全球直连
+  - DOMAIN-SUFFIX,myspleen.org,🎯 全球直连
+  - DOMAIN-SUFFIX,na.hdkylin.com,🎯 全球直连
+  - DOMAIN-SUFFIX,nanyangpt.com,🎯 全球直连
+  - DOMAIN-SUFFIX,naturept.top,🎯 全球直连
+  - DOMAIN-SUFFIX,ncore.pro,🎯 全球直连
+  - DOMAIN-SUFFIX,nebulance.io,🎯 全球直连
+  - DOMAIN-SUFFIX,nekobt.to,🎯 全球直连
+  - DOMAIN-SUFFIX,new.agsvpt.cn,🎯 全球直连
+  - DOMAIN-SUFFIX,newstudio.tv,🎯 全球直连
+  - DOMAIN-SUFFIX,nexushd.org,🎯 全球直连
+  - DOMAIN-SUFFIX,nicept.net,🎯 全球直连
+  - DOMAIN-SUFFIX,nightbloom.cx,🎯 全球直连
+  - DOMAIN-SUFFIX,nipponsei.minglong.org,🎯 全球直连
+  - DOMAIN-SUFFIX,njtupt.top,🎯 全球直连
+  - DOMAIN-SUFFIX,nnmclub.to,🎯 全球直连
+  - DOMAIN-SUFFIX,nordicbytes.org,🎯 全球直连
+  - DOMAIN-SUFFIX,nordicq.org,🎯 全球直连
+  - DOMAIN-SUFFIX,npupt.com,🎯 全球直连
+  - DOMAIN-SUFFIX,nyaa.media,🎯 全球直连
+  - DOMAIN-SUFFIX,nyaa.mom,🎯 全球直连
+  - DOMAIN-SUFFIX,nyaa.si,🎯 全球直连
+  - DOMAIN-SUFFIX,nyaa.wiki,🎯 全球直连
+  - DOMAIN-SUFFIX,ob.m-team.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,okpt.net,🎯 全球直连
+  - DOMAIN-SUFFIX,oldtoons.world,🎯 全球直连
+  - DOMAIN-SUFFIX,onejav.com,🎯 全球直连
+  - DOMAIN-SUFFIX,onlyencodes.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,open.cd,🎯 全球直连
+  - DOMAIN-SUFFIX,opensharing.org,🎯 全球直连
+  - DOMAIN-SUFFIX,oppaiti.me,🎯 全球直连
+  - DOMAIN-SUFFIX,orpheus.network,🎯 全球直连
+  - DOMAIN-SUFFIX,oshen.win,🎯 全球直连
+  - DOMAIN-SUFFIX,our.kelu.ovh,🎯 全球直连
+  - DOMAIN-SUFFIX,ourbits.club,🎯 全球直连
+  - DOMAIN-SUFFIX,oxtorrent8.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,p.t-baozi.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,pandacd.io,🎯 全球直连
+  - DOMAIN-SUFFIX,pandapt.net,🎯 全球直连
+  - DOMAIN-SUFFIX,passthepopcorn.me,🎯 全球直连
+  - DOMAIN-SUFFIX,pc-torrents.games,🎯 全球直连
+  - DOMAIN-SUFFIX,peergarden.org,🎯 全球直连
+  - DOMAIN-SUFFIX,phoenixproject.app,🎯 全球直连
+  - DOMAIN-SUFFIX,piggo.me,🎯 全球直连
+  - DOMAIN-SUFFIX,pixelcove.me,🎯 全球直连
+  - DOMAIN-SUFFIX,playlet.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,plugintorrent.com,🎯 全球直连
+  - DOMAIN-SUFFIX,plus.ptdream.net,🎯 全球直连
+  - DOMAIN-SUFFIX,polishtorrent.top,🎯 全球直连
+  - DOMAIN-SUFFIX,pornbay.org,🎯 全球直连
+  - DOMAIN-SUFFIX,pornbits.net,🎯 全球直连
+  - DOMAIN-SUFFIX,pornbits.org,🎯 全球直连
+  - DOMAIN-SUFFIX,pornolab.net,🎯 全球直连
+  - DOMAIN-SUFFIX,pornotorrent.com.br,🎯 全球直连
+  - DOMAIN-SUFFIX,pornrips.to,🎯 全球直连
+  - DOMAIN-SUFFIX,pornxlab.com,🎯 全球直连
+  - DOMAIN-SUFFIX,portugas.org,🎯 全球直连
+  - DOMAIN-SUFFIX,privatehd.to,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.0ff.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.1ctrl.cn,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.2xfree.org,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.521.best,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.525968.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.agsvpt.cn,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.aling.de,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.btschool.club,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.cdfile.org,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.cdy.pics,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.daxiangjiao.org,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.dhtclub.com,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.eastgame.org,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.ecust.pp.ua,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.gtk.pw,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.gtkpw.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.hd4fans.org,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.hdbd.us,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.hdclone.top,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.hdpost.top,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.hdupt.com,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.hellohk.me,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.ibukifuko.tech,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.itzmx.com,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.j99.info,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.keepfrds.com,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.lajidui.top,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.luckpt.de,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.msg.vg,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.muxuege.org,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.newworld.plus,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.novahd.top,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.nwsuaf6.edu.cn,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.ourhelp.club,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.sjtu.edu.cn,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.soulvoice.club,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.tey.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.tu88.men,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.upxin.net,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.vclib.online,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.xauat6.edu.cn,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.xingyungept.cn,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.xingyungept.org,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.xzt.me,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.yinghuapt.top,🎯 全球直连
+  - DOMAIN-SUFFIX,pt.zhixing.bjtu.edu.cn,🎯 全球直连
+  - DOMAIN-SUFFIX,ptcafe.club,🎯 全球直连
+  - DOMAIN-SUFFIX,ptchdbits.co,🎯 全球直连
+  - DOMAIN-SUFFIX,ptchina.org,🎯 全球直连
+  - DOMAIN-SUFFIX,ptdream.net,🎯 全球直连
+  - DOMAIN-SUFFIX,pterclub.net,🎯 全球直连
+  - DOMAIN-SUFFIX,ptfans.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,pthive.site,🎯 全球直连
+  - DOMAIN-SUFFIX,pthome.net,🎯 全球直连
+  - DOMAIN-SUFFIX,ptlao.top,🎯 全球直连
+  - DOMAIN-SUFFIX,ptlgs.org,🎯 全球直连
+  - DOMAIN-SUFFIX,ptlover.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,ptlsp.com,🎯 全球直连
+  - DOMAIN-SUFFIX,ptneko.com,🎯 全球直连
+  - DOMAIN-SUFFIX,ptsbao.club,🎯 全球直连
+  - DOMAIN-SUFFIX,ptskit.com,🎯 全球直连
+  - DOMAIN-SUFFIX,ptskit.org,🎯 全球直连
+  - DOMAIN-SUFFIX,pttime.org,🎯 全球直连
+  - DOMAIN-SUFFIX,ptvicomo.net,🎯 全球直连
+  - DOMAIN-SUFFIX,ptzone.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,pussytorrents.org,🎯 全球直连
+  - DOMAIN-SUFFIX,qingwa.pro,🎯 全球直连
+  - DOMAIN-SUFFIX,qingwapt.com,🎯 全球直连
+  - DOMAIN-SUFFIX,qingwapt.org,🎯 全球直连
+  - DOMAIN-SUFFIX,racing4everyone.eu,🎯 全球直连
+  - DOMAIN-SUFFIX,raingfh.top,🎯 全球直连
+  - DOMAIN-SUFFIX,rastastugan.org,🎯 全球直连
+  - DOMAIN-SUFFIX,redacted.sh,🎯 全球直连
+  - DOMAIN-SUFFIX,reelflix.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,reelflix.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,resource.xidian.edu.cn,🎯 全球直连
+  - DOMAIN-SUFFIX,retro-movies.club,🎯 全球直连
+  - DOMAIN-SUFFIX,retroflix.club,🎯 全球直连
+  - DOMAIN-SUFFIX,retroflix.net,🎯 全球直连
+  - DOMAIN-SUFFIX,retrotoon.world,🎯 全球直连
+  - DOMAIN-SUFFIX,rintor.net,🎯 全球直连
+  - DOMAIN-SUFFIX,rocket-hd.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,rousi.pro,🎯 全球直连
+  - DOMAIN-SUFFIX,rousi.zip,🎯 全球直连
+  - DOMAIN-SUFFIX,rutor.info,🎯 全球直连
+  - DOMAIN-SUFFIX,rutor.is,🎯 全球直连
+  - DOMAIN-SUFFIX,rutracker.net,🎯 全球直连
+  - DOMAIN-SUFFIX,rutracker.org,🎯 全球直连
+  - DOMAIN-SUFFIX,rutracker.ru,🎯 全球直连
+  - DOMAIN-SUFFIX,samaritano.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,sanpro.pw,🎯 全球直连
+  - DOMAIN-SUFFIX,sbpt.link,🎯 全球直连
+  - DOMAIN-SUFFIX,sdbits.org,🎯 全球直连
+  - DOMAIN-SUFFIX,search.extto.com,🎯 全球直连
+  - DOMAIN-SUFFIX,secret-cinema.pw,🎯 全球直连
+  - DOMAIN-SUFFIX,secure.torrentday.com,🎯 全球直连
+  - DOMAIN-SUFFIX,seedcore.net,🎯 全球直连
+  - DOMAIN-SUFFIX,seedpool.org,🎯 全球直连
+  - DOMAIN-SUFFIX,sewerpt.com,🎯 全球直连
+  - DOMAIN-SUFFIX,sexy-pics.us,🎯 全球直连
+  - DOMAIN-SUFFIX,shanaproject.com,🎯 全球直连
+  - DOMAIN-SUFFIX,share.dmhy.org,🎯 全球直连
+  - DOMAIN-SUFFIX,shareisland.org,🎯 全球直连
+  - DOMAIN-SUFFIX,sharkibox.ws,🎯 全球直连
+  - DOMAIN-SUFFIX,sharkpt.net,🎯 全球直连
+  - DOMAIN-SUFFIX,showrss.info,🎯 全球直连
+  - DOMAIN-SUFFIX,si-qi.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,simurg.world,🎯 全球直连
+  - DOMAIN-SUFFIX,skidrowrepack.com,🎯 全球直连
+  - DOMAIN-SUFFIX,skipthecommercials.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,skyey2.com,🎯 全球直连
+  - DOMAIN-SUFFIX,skyeysnow.com,🎯 全球直连
+  - DOMAIN-SUFFIX,snakepop.art,🎯 全球直连
+  - DOMAIN-SUFFIX,sosulka.bosk.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,speedapp.io,🎯 全球直连
+  - DOMAIN-SUFFIX,sportscult.org,🎯 全球直连
+  - DOMAIN-SUFFIX,springsunday.net,🎯 全球直连
+  - DOMAIN-SUFFIX,star-space.net,🎯 全球直连
+  - DOMAIN-SUFFIX,sts.tw,🎯 全球直连
+  - DOMAIN-SUFFIX,subsplease.org,🎯 全球直连
+  - DOMAIN-SUFFIX,sugoimusic.me,🎯 全球直连
+  - DOMAIN-SUFFIX,sukebei.nyaa.mom,🎯 全球直连
+  - DOMAIN-SUFFIX,sukebei.nyaa.si,🎯 全球直连
+  - DOMAIN-SUFFIX,sunnypt.top,🎯 全球直连
+  - DOMAIN-SUFFIX,superbits.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,superbits.org,🎯 全球直连
+  - DOMAIN-SUFFIX,t.ceskeforum.com,🎯 全球直连
+  - DOMAIN-SUFFIX,t.tosky.club,🎯 全球直连
+  - DOMAIN-SUFFIX,tangpt.top,🎯 全球直连
+  - DOMAIN-SUFFIX,td.findnemo.net,🎯 全球直连
+  - DOMAIN-SUFFIX,td.getcrazy.me,🎯 全球直连
+  - DOMAIN-SUFFIX,td.workisboring.net,🎯 全球直连
+  - DOMAIN-SUFFIX,tday.findnemo.net,🎯 全球直连
+  - DOMAIN-SUFFIX,tday.getcrazy.me,🎯 全球直连
+  - DOMAIN-SUFFIX,tday.love,🎯 全球直连
+  - DOMAIN-SUFFIX,tday.workisboring.net,🎯 全球直连
+  - DOMAIN-SUFFIX,teamhd.org,🎯 全球直连
+  - DOMAIN-SUFFIX,telly.wtf,🎯 全球直连
+  - DOMAIN-SUFFIX,theaudiobookbay.se,🎯 全球直连
+  - DOMAIN-SUFFIX,thegeeks.click,🎯 全球直连
+  - DOMAIN-SUFFIX,thehiddenbay.com,🎯 全球直连
+  - DOMAIN-SUFFIX,thekat.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,thepiratebay.ninjaproxy1.com,🎯 全球直连
+  - DOMAIN-SUFFIX,thepiratebay.org,🎯 全球直连
+  - DOMAIN-SUFFIX,thepiratebay.torrentbay.st,🎯 全球直连
+  - DOMAIN-SUFFIX,thepiratebay10.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,therarbg.com,🎯 全球直连
+  - DOMAIN-SUFFIX,therarbg.to,🎯 全球直连
+  - DOMAIN-SUFFIX,theshow.click,🎯 全球直连
+  - DOMAIN-SUFFIX,thevault.click,🎯 全球直连
+  - DOMAIN-SUFFIX,tjupt.org,🎯 全球直连
+  - DOMAIN-SUFFIX,tleechreload.org,🎯 全球直连
+  - DOMAIN-SUFFIX,tlgetin.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,tlzdigital.com,🎯 全球直连
+  - DOMAIN-SUFFIX,tmpt.top,🎯 全球直连
+  - DOMAIN-SUFFIX,tokyo-manga.top,🎯 全球直连
+  - DOMAIN-SUFFIX,tokyo-tosho.net,🎯 全球直连
+  - DOMAIN-SUFFIX,tokyotosho.info,🎯 全球直连
+  - DOMAIN-SUFFIX,torkitty.com,🎯 全球直连
+  - DOMAIN-SUFFIX,torlock.com,🎯 全球直连
+  - DOMAIN-SUFFIX,torrent.desi,🎯 全球直连
+  - DOMAIN-SUFFIX,torrent911.mom,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentday.com,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentday.cool,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentday.it,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentday.me,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentgalaxy.info,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentgalaxy.one,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentgalaxy.online,🎯 全球直连
+  - DOMAIN-SUFFIX,torrenthub.club,🎯 全球直连
+  - DOMAIN-SUFFIX,torrenting.com,🎯 全球直连
+  - DOMAIN-SUFFIX,torrenting.me,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentkitty.app,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentkitty.best,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentkitty.cam,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentkitty.ink,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentkitty.io,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentkitty.lol,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentkitty.red,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentkitty.tv,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentkitty.vip,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentleech.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentleech.me,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentleech.org,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentmac.net,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentparadise.cl,🎯 全球直连
+  - DOMAIN-SUFFIX,torrents-csv.com,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentseeds.org,🎯 全球直连
+  - DOMAIN-SUFFIX,torrentsome276.com,🎯 全球直连
+  - DOMAIN-SUFFIX,torrenttip256.top,🎯 全球直连
+  - DOMAIN-SUFFIX,totheglory.im,🎯 全球直连
+  - DOMAIN-SUFFIX,tpb.party,🎯 全球直连
+  - DOMAIN-SUFFIX,tpb.proxyninja.org,🎯 全球直连
+  - DOMAIN-SUFFIX,tr4ker.net,🎯 全球直连
+  - DOMAIN-SUFFIX,tracker.hqmusic.info,🎯 全球直连
+  - DOMAIN-SUFFIX,tracker.novahd.top,🎯 全球直连
+  - DOMAIN-SUFFIX,trancetraffic.com,🎯 全球直连
+  - DOMAIN-SUFFIX,turkseed.com,🎯 全球直连
+  - DOMAIN-SUFFIX,tv-vault.me,🎯 全球直连
+  - DOMAIN-SUFFIX,u001.25img.com,🎯 全球直连
+  - DOMAIN-SUFFIX,u002.25img.com,🎯 全球直连
+  - DOMAIN-SUFFIX,u003.25img.com,🎯 全球直连
+  - DOMAIN-SUFFIX,u2.dmhy.org,🎯 全球直连
+  - DOMAIN-SUFFIX,u3c3.com,🎯 全球直连
+  - DOMAIN-SUFFIX,u3c3u3c3.u3c3u3c3u3c3.com,🎯 全球直连
+  - DOMAIN-SUFFIX,u7ngg047.8800591.xyz,🎯 全球直连
+  - DOMAIN-SUFFIX,ubits.club,🎯 全球直连
+  - DOMAIN-SUFFIX,uhdbits.org,🎯 全球直连
+  - DOMAIN-SUFFIX,uhddolby.com,🎯 全球直连
+  - DOMAIN-SUFFIX,uindex.org,🎯 全球直连
+  - DOMAIN-SUFFIX,ultrahd.net,🎯 全球直连
+  - DOMAIN-SUFFIX,unwalled.me,🎯 全球直连
+  - DOMAIN-SUFFIX,upload.cx,🎯 全球直连
+  - DOMAIN-SUFFIX,usefultrash.net,🎯 全球直连
+  - DOMAIN-SUFFIX,v3x.club,🎯 全球直连
+  - DOMAIN-SUFFIX,v6.nexushd.org,🎯 全球直连
+  - DOMAIN-SUFFIX,vidlox.mom,🎯 全球直连
+  - DOMAIN-SUFFIX,vsthouse.ru,🎯 全球直连
+  - DOMAIN-SUFFIX,vstorrent.org,🎯 全球直连
+  - DOMAIN-SUFFIX,whu.pt,🎯 全球直连
+  - DOMAIN-SUFFIX,wiiii.dpdns.org,🎯 全球直连
+  - DOMAIN-SUFFIX,wikibox.mom,🎯 全球直连
+  - DOMAIN-SUFFIX,wintersakura.net,🎯 全球直连
+  - DOMAIN-SUFFIX,workino.mom,🎯 全球直连
+  - DOMAIN-SUFFIX,world-in-hd.net,🎯 全球直连
+  - DOMAIN-SUFFIX,worldivx.mom,🎯 全球直连
+  - DOMAIN-SUFFIX,wuji.me,🎯 全球直连
+  - DOMAIN-SUFFIX,wukongwendao.top,🎯 全球直连
+  - DOMAIN-SUFFIX,www7.torrent9.to,🎯 全球直连
+  - DOMAIN-SUFFIX,x-ite.me,🎯 全球直连
+  - DOMAIN-SUFFIX,x1337x.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,x1337x.eu,🎯 全球直连
+  - DOMAIN-SUFFIX,x1337x.ws,🎯 全球直连
+  - DOMAIN-SUFFIX,xcili.net,🎯 全球直连
+  - DOMAIN-SUFFIX,xdypt.vip,🎯 全球直连
+  - DOMAIN-SUFFIX,xingtan.one,🎯 全球直连
+  - DOMAIN-SUFFIX,xingwan.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,xxxclub.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,xxxclub.me,🎯 全球直连
+  - DOMAIN-SUFFIX,xxxclub.to,🎯 全球直连
+  - DOMAIN-SUFFIX,xxxtor.com,🎯 全球直连
+  - DOMAIN-SUFFIX,yemapt.org,🎯 全球直连
+  - DOMAIN-SUFFIX,yhpp.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,yingk.com,🎯 全球直连
+  - DOMAIN-SUFFIX,yts.pw,🎯 全球直连
+  - DOMAIN-SUFFIX,yu-scene.net,🎯 全球直连
+  - DOMAIN-SUFFIX,yzyy.org,🎯 全球直连
+  - DOMAIN-SUFFIX,zamunda.life,🎯 全球直连
+  - DOMAIN-SUFFIX,zhuque.in,🎯 全球直连
+  - DOMAIN-SUFFIX,zmpt.cc,🎯 全球直连
+  - DOMAIN-SUFFIX,znth.cx,🎯 全球直连
+  - DOMAIN-SUFFIX,zp.m-team.io,🎯 全球直连
+
+  # ==================== 自定义直连（手动添加） ====================
+  # - DOMAIN-SUFFIX,example.com,🎯 全球直连
+  # - DOMAIN,host.example.com,🎯 全球直连
+  # - IP-CIDR,192.0.2.0/24,🎯 全球直连,no-resolve
+
+  # ==================== 自定义拒绝（手动添加） ====================
+  # - DOMAIN-SUFFIX,example.com,🛑 广告拦截
+  # - DOMAIN,host.example.com,🛑 广告拦截
+  # - IP-CIDR,192.0.2.0/24,🛑 广告拦截,no-resolve
+
+  - RULE-SET,lan,🎯 全球直连
+  - RULE-SET,unban,🎯 全球直连
+  - RULE-SET,ad,🛑 广告拦截
+  - RULE-SET,app-ad,🍃 应用净化
+  - RULE-SET,google-fcm,📢 谷歌FCM
+  - RULE-SET,google-cn,🎯 全球直连
+  - RULE-SET,steam-cn,🎯 全球直连
+  - RULE-SET,bing,Ⓜ️ 微软Bing
+  - RULE-SET,onedrive,Ⓜ️ 微软云盘
+  - RULE-SET,microsoft,Ⓜ️ 微软服务
+  - RULE-SET,apple,🍎 苹果服务
+  - RULE-SET,telegram,📲 电报消息
+  - RULE-SET,ai,💬 Ai平台
+  - RULE-SET,openai,💬 Ai平台
+  - RULE-SET,netease-music,🎶 网易音乐
+  - RULE-SET,epic,🎮 游戏平台
+  - RULE-SET,origin,🎮 游戏平台
+  - RULE-SET,sony,🎮 游戏平台
+  - RULE-SET,steam,🎮 游戏平台
+  - RULE-SET,nintendo,🎮 游戏平台
+  - RULE-SET,youtube,📹 油管视频
+  - RULE-SET,netflix,🎥 奈飞视频
+  - RULE-SET,bahamut,📺 巴哈姆特
+  - RULE-SET,bilibili-hmt,📺 哔哩哔哩
+  - RULE-SET,bilibili,📺 哔哩哔哩
+  - RULE-SET,china-media,🌏 国内媒体
+  - RULE-SET,proxy-media,🌍 国外媒体
+  - RULE-SET,gfw,🚀 节点选择
+  - RULE-SET,china-domain,🎯 全球直连
+  - RULE-SET,china-company-ip,🎯 全球直连
+  - RULE-SET,download,🎯 全球直连
+  - GEOIP,CN,🎯 全球直连
+  - MATCH,🐟 漏网之鱼
