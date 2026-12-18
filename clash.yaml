@@ -311,6 +311,13 @@ rule-providers:
     url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/direct.txt"
     path: ./RuleSet/direct.yaml
     interval: *rule-update-interval
+  pt:
+    type: http
+    behavior: classical
+    format: text
+    url: "https://raw.githubusercontent.com/jiangbkvir/proxy_config/master/pt.list"
+    path: ./RuleSet/pt.yaml
+    interval: *rule-update-interval
   private:
     type: http
     behavior: domain
@@ -462,6 +469,7 @@ rules:
   - RULE-SET,advertisinglite,🛑 广告拦截
 
   # 2. 🎯 本地/直连规则（保证本地和国内流量不走代理）
+  - RULE-SET,pt,🎯 全球直连
   - RULE-SET,private,🎯 全球直连
   - RULE-SET,direct,🎯 全球直连
   - RULE-SET,lancidr,🎯 全球直连 #局域网
